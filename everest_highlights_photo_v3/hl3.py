@@ -45,15 +45,32 @@ def bow(img,bx,by,k):
     d.rounded_rectangle((bx-16*u,by-38*u,bx+4*u,by-25*u),radius=6*u,fill=HI)
     sh=lay.split()[3].filter(ImageFilter.GaussianBlur(10*S)).point(lambda v:int(v*0.5))
     img.paste((0,0,0),(0,8*S),sh);img.paste(lay,(0,0),lay)
+import sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from logo import make_logo
+def gold_v(size):
+    w,h=size;g=Image.new('RGB',size);d=ImageDraw.Draw(g)
+    for y in range(h):
+        t=y/max(h-1,1);a,b,u=((250,228,170),(205,160,85),t/0.55) if t<0.55 else ((205,160,85),(160,112,48),(t-0.55)/0.45)
+        d.line((0,y,w,y),fill=tuple(int(a[i]+(b[i]-a[i])*u) for i in range(3)))
+    return g
+def compose(bg,lay,k=0.74,up=95):
+    w,h=bg.size;nl=lay.resize((int(w*k),int(h*k)),Image.LANCZOS)
+    out=bg.copy();out.paste(nl,((w-nl.width)//2,(h-nl.height)//2-up*S),nl)
+    m=make_logo(frame=False,U=6);lw=400*S;m=m.resize((lw,int(m.height*lw/m.width)),Image.LANCZOS)
+    x,y=(w-lw)//2,h//2+275*S
+    sh=Image.new('L',(w,h),0);sh.paste(m,(x+3*S,y+5*S));out.paste((15,0,0),(0,0),sh.filter(ImageFilter.GaussianBlur(6*S)).point(lambda v:int(v*0.7)))
+    full=Image.new('L',(w,h),0);full.paste(m,(x,y));out.paste(gold_v((w,h)),(0,0),full)
+    return out
 def fin(big,name):
     big.resize((W,H),Image.LANCZOS).save(f'{OUT}/{name}.png')
 # Отзывы: 5 stars like Dariya, gold on burgundy
 g=bg_graphic();cx,cy=W*S/2,CY*S
+bgsave=g;g=Image.new('RGBA',bgsave.size,(0,0,0,0))
 for (dx,dy,R,rt) in [(0,-40,230,0),(-300,-170,150,-0.25),(300,-170,150,0.25),(-250,220,170,-0.15),(260,230,160,0.2)]:
     gold_star(g,cx+dx*S,cy+dy*S,R*S,rt)
-fin(g,'06_Отзывы')
+fin(compose(bgsave,g),'06_Отзывы')
 # Новый год: gold faceted tree + star + red bow
-g=bg_graphic();d=ImageDraw.Draw(g)
+bgsave=bg_graphic();g=Image.new('RGBA',bgsave.size,(0,0,0,0));d=ImageDraw.Draw(g)
 tiers=[(-250,170,330),(-40,250,430),(190,330,520)]  # (top dy, height, half-width)
 for i,(ty,hh,hw) in enumerate([(-300,260,190),(-130,300,280),(60,330,370)]):
     top=(cx,cy+ty*S);bl=(cx-hw*S,cy+(ty+hh)*S);br=(cx+hw*S,cy+(ty+hh)*S);mid=(cx,cy+(ty+hh)*S)
@@ -65,7 +82,7 @@ for (bxx,byy) in [(-90,-40),(120,120),(-170,200),(60,330),(220,330),(-260,360)]:
     d.ellipse((cx+bxx*S-24*S,cy+byy*S-24*S,cx+bxx*S+24*S,cy+byy*S+24*S),fill=(200,25,40));d.ellipse((cx+bxx*S-12*S,cy+byy*S-16*S,cx+bxx*S-2*S,cy+byy*S-6*S),fill=(250,150,150))
 gold_star(g,cx,cy-330*S,95*S)
 bow(g,cx,cy+395*S,0.62)
-fin(g,'01_Новый год')
+fin(compose(bgsave,g),'01_Новый год')
 # photos
 items=[('02_Блюда','395dbdb7',(800,1420,1150)),
 ('03_Наш зал','d077da05',(700,1200,1350)),
