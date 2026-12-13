@@ -105,3 +105,37 @@ for i,n in enumerate(names):
     d.ellipse((x-8,22,x+r+8,38+r),outline=(200,200,200),width=3);P.paste(im,(x,30),m)
     lab=n[3:];tw=d.textlength(lab,font=f);d.text((x+r/2-tw/2,280),lab,fill='black',font=f)
 P.save(f'{OUT}/00_preview.jpg',quality=92)
+# Контакты: gold faceted map pin
+bgsave=bg_graphic();g=Image.new('RGBA',bgsave.size,(0,0,0,0));d=ImageDraw.Draw(g)
+R=200*S;px,py=cx,cy-120*S;dist=2.4*R;tip=(px,py+dist)
+th=math.acos(R/dist)
+# ground rings
+for i,(rx,ry,wd) in enumerate([(300,70,6),(200,46,7),(110,24,8)]):
+    d.ellipse((tip[0]-rx*S,tip[1]-ry*S,tip[0]+rx*S,tip[1]+ry*S),outline=(225,180,100,255-i*0) if i else (190,140,70,200),width=wd*S)
+# shadow
+sh=Image.new('L',g.size,0);sd=ImageDraw.Draw(sh)
+def pin_poly(ox,oy):
+    pts=[]
+    a0=math.pi/2-th;a1=math.pi/2+th  # angles (y down) of tangent points measured from +x
+    n=120
+    for i in range(n+1):
+        a=a1+(2*math.pi-(a1-a0))*i/n
+        pts.append((ox+R*math.cos(a),oy+R*math.sin(a)))
+    pts.append((ox,oy+dist));return pts
+sd.polygon([(x+16*S,y+24*S) for x,y in pin_poly(px,py)],fill=180)
+g.paste((10,0,0),(0,0),sh.filter(ImageFilter.GaussianBlur(20*S)))
+poly=pin_poly(px,py)
+left=[p for p in poly if p[0]<=px+0.5]+[(px,py+dist),(px,py-R)]
+mask_l=Image.new('L',g.size,0);ImageDraw.Draw(mask_l).polygon(poly,fill=255)
+half=Image.new('L',g.size,0);ImageDraw.Draw(half).rectangle((0,0,px,g.size[1]),fill=255)
+from PIL import ImageChops as IC
+ml=IC.multiply(mask_l,half);mr=IC.subtract(mask_l,half)
+g.paste((242,208,135),(0,0),ml);g.paste((178,128,55),(0,0),mr)
+# top highlight facet
+hl=Image.new('L',g.size,0);ImageDraw.Draw(hl).pieslice((px-R,py-R,px+R,py+R),200,265,fill=90)
+g.paste((255,240,200),(0,0),IC.multiply(hl,mask_l))
+# hole
+hr=0.42*R
+d.ellipse((px-hr,py-hr,px+hr,py+hr),fill=(70,10,20))
+d.pieslice((px-hr,py-hr,px+hr,py+hr),180,360,fill=(45,6,14))
+fin(compose(bgsave,g),'04_Контакты')
