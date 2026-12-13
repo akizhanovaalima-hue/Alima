@@ -18,7 +18,7 @@ rm=Image.new('L',(1080,1920),0);ImageDraw.Draw(rm).ellipse((40,300,1040,1700),fi
 im=Image.composite(im,im.filter(ImageFilter.GaussianBlur(7)),rm)
 # vignette
 v=Image.new('L',(1080,1920),0);vd=ImageDraw.Draw(v);vd.ellipse((-260,-160,1340,2080),fill=255);v=v.filter(ImageFilter.GaussianBlur(220))
-im=Image.composite(im,Image.new('RGB',im.size,(25,12,5)),v.point(lambda x:int(150+x*105/255)))
+im=Image.composite(im,Image.new('RGB',im.size,(25,12,5)),v.point(lambda x:int(225+x*30/255)))
 # gold bokeh sparkles at edges
 lay=Image.new('L',im.size,0);ld=ImageDraw.Draw(lay)
 for _ in range(26):
@@ -32,4 +32,5 @@ im=ImageChops.screen(im,Image.merge('RGB',[lay.point(lambda v:int(v*k)) for k in
 # fine grain
 n=Image.effect_noise((1080,1920),12).point(lambda v:v-128 if v>128 else 0)
 im=ImageChops.add(im,Image.merge('RGB',(n,n,n)),scale=2.2)
+im=im.point(lambda v:int(255*(v/255)**0.78));im=ImageEnhance.Brightness(im).enhance(1.12);im=ImageEnhance.Color(im).enhance(1.15)
 cover(im,'','','/home/user/Alima/everest_reels_covers/rc_umra2_effect.jpg')
