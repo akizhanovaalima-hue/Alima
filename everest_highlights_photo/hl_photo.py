@@ -14,10 +14,10 @@ covers=[]
 for name,src,(cx,cy,s) in items:
     im=Image.open(U+src+'-image.jpg').convert('RGB')
     sq=im.crop((cx-s//2,cy-s//2,cx+s//2,cy+s//2)).resize((W,W),Image.LANCZOS)
-    sq=ImageEnhance.Color(sq).enhance(1.08);sq=ImageEnhance.Contrast(sq).enhance(1.06)
+    pass
     bg=im.resize((W,int(im.height*W/im.width))).crop((0,0,W,H)).resize((W,H)).filter(ImageFilter.GaussianBlur(40))
     bg=ImageEnhance.Brightness(bg).enhance(0.6)
-    c=bg.copy();c.paste(sq,(0,(H-W)//2));c.save(f'{OUT}/{name}.jpg',quality=95);covers.append((name[3:],sq))
+    c=bg.copy();c.paste(sq,(0,(H-W)//2));c.save(f'{OUT}/{name}.png');covers.append((name[3:],sq))
 # preview like profile row
 r=220;P=Image.new('RGB',(len(covers)*270+40,360),(255,255,255));d=ImageDraw.Draw(P)
 f=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',30)

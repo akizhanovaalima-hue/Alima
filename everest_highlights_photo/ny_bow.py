@@ -1,7 +1,7 @@
 import math
 from PIL import Image,ImageDraw,ImageFilter,ImageChops
 P='/home/user/Alima/everest_highlights_photo/'
-src=Image.open(P+'01_Новый год.jpg').convert('RGB')
+src=Image.open(P+'01_Новый год.png').convert('RGB')
 W,H=src.size;S=2
 def make_bow(k):
     L=Image.new("RGBA",(900*S,700*S),(0,0,0,0));d=ImageDraw.Draw(L)
@@ -24,7 +24,7 @@ bb=b.getbbox();b=b.crop(bb)
 x,y=262-b.width//2,(H-W)//2+215-b.height//2
 sh=Image.new('L',(W,H),0);sh.paste(b.split()[3],(x+6,y+12));sh=sh.filter(ImageFilter.GaussianBlur(14)).point(lambda v:int(v*0.55))
 out=Image.composite(Image.new('RGB',(W,H),(0,0,0)),src,sh);out.paste(b,(x,y),b)
-out.save(P+'01_Новый год.jpg',quality=95)
+out.save(P+'01_Новый год.png')
 # check circle
 sq=out.crop((0,(H-W)//2,W,(H-W)//2+W)).resize((400,400),Image.LANCZOS)
 m=Image.new('L',(400,400),0);ImageDraw.Draw(m).ellipse((0,0,399,399),fill=255)
