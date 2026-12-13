@@ -1,7 +1,7 @@
 from PIL import Image,ImageDraw,ImageFont,ImageFilter,ImageEnhance
 import os
 U='/root/.claude/uploads/9a8775fd-f073-510f-ba05-d786d4483dac/'
-OUT='/home/user/Alima/everest_highlights_photo';os.makedirs(OUT,exist_ok=True)
+OUT='/home/user/Alima/everest_highlights_photo_v2';os.makedirs(OUT,exist_ok=True)
 W,H=1080,1920
 items=[('01_Новый год','5646a745',(630,850,1050)),
 ('02_Блюда','0ebbaa80',(720,1480,1100)),

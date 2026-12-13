@@ -1,6 +1,6 @@
 import math
 from PIL import Image,ImageDraw,ImageFilter,ImageChops
-P='/home/user/Alima/everest_highlights_photo/'
+P='/home/user/Alima/everest_highlights_photo_v2/'
 src=Image.open(P+'01_Новый год.png').convert('RGB')
 W,H=src.size;S=2
 def make_bow(k):
